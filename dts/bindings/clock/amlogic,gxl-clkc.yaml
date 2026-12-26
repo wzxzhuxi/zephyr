@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
+# SPDX-License-Identifier: Apache-2.0
+
+title: Amlogic Meson GXL EE clock controller
+
+description: |
+  This controller is a child of the HHI syscon and shares its register map.
+  It controls the peripheral bus clock, clock gates, fixed dividers, and PLLs.
+
+compatible: "amlogic,gxl-clkc"
+
+include: [clock-controller.yaml, base.yaml]
+
+properties:
+  clocks:
+    min-len: 1
+    max-len: 1
+    required: true
+    description: 24 MHz crystal oscillator provided by a fixed-clock node.
+
+  clock-names:
+    required: true
+    const: [xtal]
+
+  "#clock-cells":
+    const: 1
+
+clock-cells:
+  - id
+
+examples:
+  - |
+    sysctrl: system-controller@c883c000 {
+      compatible = "syscon";
+      reg = <0x0 0xc883c000 0x0 0x400>;
+
+      clkc: clock-controller {
+        compatible = "amlogic,gxl-clkc";
+        #clock-cells = <1>;
+        clocks = <&xtal>;
+        clock-names = "xtal";
+      };
+    };

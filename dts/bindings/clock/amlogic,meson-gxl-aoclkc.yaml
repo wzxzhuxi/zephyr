@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
+# SPDX-License-Identifier: Apache-2.0
+
+title: Amlogic Meson GXL always-on clock controller
+
+description: |
+  This controller is a child of the GXL always-on syscon and shares its
+  register map. It controls the always-on clock gates and 32 kHz clock
+  selection.
+
+compatible: "amlogic,meson-gxl-aoclkc"
+
+include: [clock-controller.yaml, base.yaml]
+
+properties:
+  clocks:
+    min-len: 2
+    max-len: 2
+    required: true
+    description: Crystal oscillator and EE clock controller bus clock.
+
+  clock-names:
+    required: true
+    const: [xtal, mpeg-clk]
+
+  "#clock-cells":
+    const: 1
+
+clock-cells:
+  - id
+
+examples:
+  - |
+    sysctrl_ao: sys-ctrl@0 {
+      compatible = "amlogic,meson-gx-ao-sysctrl", "simple-mfd", "syscon";
+      reg = <0x0 0xc8100000 0x0 0x100>;
+
+      ao_clkc: clock-controller {
+        compatible = "amlogic,meson-gxl-aoclkc";
+        #clock-cells = <1>;
+        clocks = <&xtal>, <&clkc 12>;
+        clock-names = "xtal", "mpeg-clk";
+      };
+    };
